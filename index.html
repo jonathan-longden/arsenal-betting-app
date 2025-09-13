@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arsenal Betting App</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#EF0107">
+<style>
+  body { font-family: 'Arial', sans-serif; margin:0; padding:0; background: url('https://i.imgur.com/ArsenalBackground.jpg') no-repeat center center fixed; background-size: cover; color: white; text-align: center; min-height: 100vh; display: flex; flex-direction: column; }
+  h1 { margin: 20px 0 10px; text-shadow: 2px 2px 4px black; }
+  input, button { padding: 10px; margin: 5px; font-size: 16px; border-radius: 6px; border: none; }
+  input { width: 60%; }
+  button { background-color: #EF0107; color: white; font-weight: bold; cursor: pointer; }
+  button:hover { background-color: #B70005; }
+  #scoreButtons button { margin: 5px; width: 60px; }
+  #betsList { margin: 20px auto; background: rgba(0,0,0,0.6); padding: 15px; border-radius: 10px; max-width: 90%; flex-grow: 1; overflow-y: auto; }
+  #betsList ul { list-style: none; padding: 0; }
+  #totalPot { margin-top: 10px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Arsenal Betting App</h1>
+<p>£2 per bet – Enter your name and pick a score!</p>
+<input type="text" id="name" placeholder="Your Name">
+<div id="scoreButtons">
+  <button onclick="addBet('0-0')">0-0</button>
+  <button onclick="addBet('1-0')">1-0</button>
+  <button onclick="addBet('2-1')">2-1</button>
+  <button onclick="addBet('3-2')">3-2</button>
+  <button onclick="addBet('2-2')">2-2</button>
+</div>
+<div id="betsList">
+  <h2>Bets:</h2>
+  <ul id="list"></ul>
+  <div id="totalPot">Total Pot: £0</div>
+</div>
+<script>
+const betKey = 'arsenalBets';
+function getBets() { const bets = localStorage.getItem(betKey); return bets ? JSON.parse(bets) : []; }
+function saveBets(bets) { localStorage.setItem(betKey, JSON.stringify(bets)); }
+function addBet(score) { const nameInput = document.getElementById('name'); const name = nameInput.value.trim(); if (!name) { alert('Please enter your name!'); return; } const bets = getBets(); bets.push({ name, score, amount: 2 }); saveBets(bets); nameInput.value = ''; renderBets(); }
+function renderBets() { const bets = getBets(); const list = document.getElementById('list'); list.innerHTML = ''; bets.forEach(bet => { const li = document.createElement('li'); li.textContent = `${bet.name} – ${bet.score} (£${bet.amount})`; list.appendChild(li); }); const total = bets.reduce((sum, bet) => sum + bet.amount, 0); document.getElementById('totalPot').textContent = `Total Pot: £${total}`; }
+renderBets();
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').then(() => console.log('Service Worker Registered')); }
+</script>
+</body>
+</html>
